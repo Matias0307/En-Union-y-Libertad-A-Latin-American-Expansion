@@ -946,6 +946,24 @@ focus_tree = {
 			focus = COS_a_change_in_our_history
 		}
 
+		allow_branch = {
+			if = {
+				limit = {
+					has_game_rule = {
+						rule = obsolete_focus_branches_visibility
+						option = HIDE
+					}
+				}
+				NOT = {
+					OR = {	
+						has_completed_focus = COS_octavio_beeche_takes_power
+						has_completed_focus = COS_tend_to_the_people_of_costa_rica
+						has_completed_focus = COS_a_change_in_our_history
+					}
+				}
+			}
+		}
+
 		cost = 10
 
 		ai_will_do = {
@@ -973,6 +991,16 @@ focus_tree = {
 			custom_effect_tooltip = CHL_skip_one_line_tt
 
 			add_political_power = 25
+
+			if = {
+				limit = {
+					has_game_rule = {
+						rule = obsolete_focus_branches_visibility
+						option = HIDE
+					}
+				}
+				mark_focus_tree_layout_dirty = yes
+			}
 		}
 	}
 
@@ -1702,7 +1730,6 @@ focus_tree = {
 
 			effect_tooltip = {
 				EUYL_add_2_military = yes
-				EUYL_add_1_military = yes
 			}
 
 			custom_effect_tooltip = CEA_if_war_support_below_70_tt
@@ -1717,7 +1744,6 @@ focus_tree = {
 						has_war_support > 0.7
 					}
 					EUYL_add_2_military = yes
-					EUYL_add_1_military = yes
 				} else = {
 					EUYL_add_1_military = yes
 				}
@@ -3023,6 +3049,8 @@ focus_tree = {
 		completion_reward = {
 			custom_effect_tooltip = COS_carmen_lyra_will_take_charge_of_the_revolution_tt
 
+			add_political_power = 25
+
 			custom_effect_tooltip = COS_add_3_revolution_support_tt
 			add_to_variable = {
 				COS_support_for_the_revolution_var = 3
@@ -3077,7 +3105,7 @@ focus_tree = {
 		completion_reward = {
 			custom_effect_tooltip = COS_manuel_mora_will_take_charge_of_revolution_tt
 
-			add_political_power = 25
+			add_political_power = 50
 
 			add_popularity = {
 				ideology = communism
@@ -3217,12 +3245,22 @@ focus_tree = {
 
 			custom_effect_tooltip = CHL_skip_one_line_tt
 
-			effect_tooltip = {
-				random_owned_controlled_state = {
-					create_unit = {
-						division = "name = \"Campesinos Armados\" division_template = \"Seguridad Nacional\" start_experience_factor = 0.4 start_equipment_factor = 1.0" 
-						owner = ROOT
+			if = {
+				limit = {
+					has_active_mission = COS_the_great_leap_forward_mis
+				}
+				custom_effect_tooltip = EUYL_start_of_civil_war_gain_following_tt
+				effect_tooltip = {
+					random_owned_controlled_state = {
+						create_unit = {
+							division = "name = \"Campesinos Armados\" division_template = \"Seguridad Nacional\" start_experience_factor = 0.4 start_equipment_factor = 1.0" 
+							owner = ROOT
+						}
 					}
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
 					create_unit = {
 						division = "name = \"Campesinos Armados\" division_template = \"Seguridad Nacional\" start_experience_factor = 0.4 start_equipment_factor = 1.0" 
 						owner = ROOT
@@ -3439,6 +3477,8 @@ focus_tree = {
 				add_ideas = URG_expanded_consription
 			}
 
+			EUYL_add_1_military = yes
+
 			custom_effect_tooltip = CEA_if_war_support_over_70_tt
 
 			effect_tooltip = {
@@ -3450,6 +3490,9 @@ focus_tree = {
 					limit = {
 						has_war_support > 0.7
 					}
+					EUYL_add_2_military = yes
+				}
+				else = {
 					EUYL_add_1_military = yes
 				}
 			}
@@ -3874,11 +3917,12 @@ focus_tree = {
 		}
 
 		completion_reward = {
-			EUYL_add_4_dockyard = yes 
+			EUYL_add_2_dockyard = yes 
+			EUYL_add_1_dockyard = yes
 
 			custom_effect_tooltip = CHL_skip_one_line_tt
 
-			navy_experience = 50
+			navy_experience = 40
 
 			add_breakthrough_progress = {
 				specialization = specialization_naval
@@ -3986,7 +4030,7 @@ focus_tree = {
 
 			if = {
 				limit = {
-					has_completed_focus = COS_a_red_future
+					has_completed_focus = COS_change_in_a_different_way
 				}
 
 				custom_effect_tooltip = COS_permanent_revolution_goes_against_the_views_of_manuel_mora_tt
@@ -5491,7 +5535,7 @@ focus_tree = {
 				set_variable = { COS_german_acquisition_of_our_domestic_production_timeout = 90 } ## can be increased over time
 
 				## Hidden tracker that shows how reliable player is to German Reich
-				set_variable = { COS_reichskommissariat_reliability = 40 } # goes from 0 to 100
+				set_variable = { COS_reichskommissariat_reliability = 45 } # goes from 0 to 100
 			}
 		}
 	}
@@ -5525,6 +5569,8 @@ focus_tree = {
 			}
 		}
 
+		continue_if_invalid = yes
+
 		search_filters = {
 			FOCUS_FILTER_INDUSTRY
 		}
@@ -5542,15 +5588,15 @@ focus_tree = {
 				}
 				custom_effect_tooltip = COS_modify_the_reichskommissariat_by_tt
 				add_to_variable = {
-					production_speed_industrial_complex_factor = 0.05
+					COS_reichskommissariat_industrial_complex_factor_var = 0.05
 					tooltip = production_speed_industrial_complex_factor_tt
 				}
 				add_to_variable = {
-					industrial_capacity_factory = 0.05
+					COS_reichskommissariat_industrial_capacity_var = 0.05
 					tooltip = industrial_capacity_factory_tt
 				}
 				add_to_variable = {
-					consumer_goods_factor = -0.05
+					COS_reichskommissariat_consumer_goods_var = -0.05
 					tooltip = consumer_goods_factor_tt
 				}
 
@@ -5583,6 +5629,8 @@ focus_tree = {
 		ai_will_do = {
 			base = 3
 		}
+
+		continue_if_invalid = yes
 
 		available = {
 			OR = {
@@ -5621,7 +5669,7 @@ focus_tree = {
 					tooltip = conscription_tt
 				}
 				add_to_variable = {
-					production_speed_arms_factory_factor = 0.05
+					COS_reichskommissariat_arms_factory_factor_var = 0.05
 					tooltip = production_speed_arms_factory_factor_tt
 				}
 
@@ -5767,11 +5815,11 @@ focus_tree = {
 					tooltip = conscription_tt
 				}
 				add_to_variable = {
-					army_attack_factor = 0.05
+					COS_reichskommissariat_army_attack_var = 0.05
 					tooltip = army_attack_factor_tt
 				}
 				add_to_variable = {
-					army_defence_factor = 0.05
+					COS_reichskommissariat_army_defence_var = 0.05
 					tooltip = army_defence_factor_tt
 				}
 

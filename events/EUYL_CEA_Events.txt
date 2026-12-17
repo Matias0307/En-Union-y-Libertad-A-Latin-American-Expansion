@@ -1129,6 +1129,10 @@ country_event = {
                     has_government = FROM
                 }
             }
+			modifier = {
+				factor = 2
+				has_country_flag = NIC_improved_relations_flag
+			}
 		}
 		custom_effect_tooltip = GAME_OVER_TT
         FROM = {
@@ -3440,9 +3444,6 @@ country_event = {
 						COS_leon_cortes_castro = {
 							set_nationality = prev.PREV
 						}
-						COS_max_effinger = {
-							set_nationality = prev.PREV
-						}
 					}
 					promote_character = COS_leon_cortes_castro
 				}
@@ -3476,8 +3477,19 @@ country_event = {
 				}
 				if = {
 					limit = {
-						check_variable = {
-							COS_sup_rev > 64
+						OR = {
+							AND = {
+								check_variable = {
+									COS_sup_rev > 64
+								}
+								has_completed_focus = COS_with_the_revolution
+							}
+							AND = {
+								check_variable = {
+									COS_sup_rev < 19
+								}
+								has_completed_focus = COS_arm_the_peasants
+							}
 						}
 					}
 					1137 = {
@@ -3504,18 +3516,29 @@ country_event = {
 						}
 					}
 				}
+				if = {
+					limit = {
+						has_completed_focus = COS_arm_the_peasants
+					}
+					random_owned_controlled_state = {
+						create_unit = {
+							division = "name = \"Campesinos Armados\" division_template = \"Seguridad Nacional\" start_experience_factor = 0.4 start_equipment_factor = 1.0" 
+							owner = ROOT
+						}
+					}
+				}
 				random_other_country = {
 					limit = {
 						original_tag = COS 
 						NOT = { has_government = communism }
 					}
-					COS_max_effinger = {
+					COS_leon_cortes_castro = {
 						add_corps_commander_role = {
-							skill = 2
+							skill = 1
 							attack_skill = 1
-							defense_skill = 2
+							defense_skill = 1
 							planning_skill = 2
-							logistics_skill = 2
+							logistics_skill = 1
 						}
 					}
 					## TODO: add load_focus_tree to load the thingy mabob

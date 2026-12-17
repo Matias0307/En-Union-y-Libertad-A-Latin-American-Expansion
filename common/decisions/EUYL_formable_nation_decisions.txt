@@ -499,7 +499,10 @@ form_united_provinces_of_rio_de_la_plata = {
 		allowed = { original_tag = ARG }
 
 		visible = {
-			has_government = fascism
+			OR = {
+				has_government = fascism
+				has_government = neutrality
+			}
 			OR = {
 				has_completed_focus = ARG_prepare_the_army
 				has_completed_focus = ARG_argentine_nationalism
@@ -866,6 +869,15 @@ EUYL_form_united_central_america_category = { ## Modified by EUYL
 			controls_state = 1135
 			controls_state = 1136
 			controls_state = 1137
+
+			if = {
+				limit = {
+					original_tag = NIC 
+				}
+				OR = {
+					has_completed_focus = NIC_a_unified_central_america_prevails
+				}
+			}
 		}
 
 		on_map_mode = map_and_decisions_view
@@ -1005,6 +1017,179 @@ EUYL_form_united_central_america_category = { ## Modified by EUYL
             political_power_factor = -0.05
 			industrial_capacity_factory = -0.05
         }
+	}
+
+	NIC_closer_cooperation_with_FROM = {
+		icon = hol_exchange_intelligence_data
+
+		target_trigger = {
+			FROM = {
+				CEA_is_central_american = yes 
+				exists = yes 
+			}
+		}
+
+		visible = {
+			FROM = {
+				NOT = { has_war_with = ROOT }
+			}
+			has_completed_focus = NIC_work_out_an_agreement_with_the_league
+		}
+
+		available = {
+			strength_ratio = {
+				tag = FROM 
+				ratio > 1
+			}
+		}
+
+		ai_will_do = {
+			base = 12
+		}
+
+		cost = 35
+
+		days_remove = 90
+
+		fire_only_once = yes
+
+		modifier = {
+			political_power_factor = -0.1
+		}
+
+		complete_effect = {
+			FROM = {
+				set_country_flag = NIC_improved_relations_flag
+				add_opinion_modifier = {
+					target = ROOT 
+					modifier = small_increase
+				}
+			}
+			
+			if = {
+				limit = {
+					FROM = {
+						has_opinion = {
+							target = ROOT
+							value > 94
+						}
+					}
+				}
+				EUYL_add_1_civilian = yes 
+				FROM = { EUYL_add_1_civilian = yes }
+			}
+		}
+	}
+
+	NIC_demand_subjegation_of_FROM = {
+		icon = generic_nationalism
+
+		target_trigger = {
+			FROM = {
+				CEA_is_central_american = yes 
+				exists = yes 
+				NOT = { has_idea = CEA_league_of_central_american_dictators }
+			}
+		}
+
+		visible = {
+			FROM = {
+				NOT = { has_war_with = ROOT }
+			}
+			has_completed_focus = NIC_bring_the_others_into_our_sphere
+		}
+
+		available = {
+			strength_ratio = {
+				tag = FROM 
+				ratio > 1
+			}
+		}
+
+		ai_will_do = {
+			base = 250
+		}
+
+		cost = 50
+
+		days_remove = 90
+
+		fire_only_once = yes
+
+		modifier = {
+			political_power_factor = -0.1
+		}
+
+		complete_effect = {
+			FROM = {
+				country_event = {
+					id = venezuela.49
+					hours = 6
+					random_hours = 6
+				}
+			}
+			custom_effect_tooltip = ARG_iftheyaccept
+			effect_tooltip = {
+				annex_country = {
+					target = FROM
+				}
+			}
+		}
+	}
+
+	NIC_offer_unification_with_FROM = {
+		icon = generic_nationalism
+
+		target_trigger = {
+			FROM = {
+				CEA_is_central_american = yes 
+				exists = yes 
+			}
+		}
+
+		visible = {
+			FROM = {
+				NOT = { has_war_with = ROOT }
+			}
+			has_completed_focus = NIC_propose_unification_to_our_brothers
+		}
+
+		available = {
+			strength_ratio = {
+				tag = FROM 
+				ratio > 1
+			}
+		}
+
+		ai_will_do = {
+			base = 250
+		}
+
+		cost = 50
+
+		days_remove = 90
+
+		fire_only_once = yes
+
+		modifier = {
+			political_power_factor = -0.1
+		}
+
+		complete_effect = {
+			FROM = {
+				country_event = {
+					id = cea.20
+					hours = 6
+					random_hours = 6
+				}
+			}
+			custom_effect_tooltip = ARG_iftheyaccept
+			effect_tooltip = {
+				annex_country = {
+					target = FROM
+				}
+			}
+		}
 	}
 
 	EUYL_integrate_northern_gran_colombia = {

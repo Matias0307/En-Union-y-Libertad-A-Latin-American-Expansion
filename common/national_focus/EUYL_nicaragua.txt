@@ -1204,20 +1204,20 @@ focus_tree = {
 		}
 
 		search_filters = {
-			FOCUS_FILTER_POLITICAL FOCUS_FILTER_STABILITY FOCUS_FILTER_HISTORICAL
+			FOCUS_FILTER_POLITICAL FOCUS_FILTER_STABILITY FOCUS_FILTER_BALANCE_OF_POWER FOCUS_FILTER_HISTORICAL
 		}
 
 		completion_reward = {
 			add_political_power = 25
 			
 			USA = {
-				add_opinion_modifier = { target = URG modifier = placated_west }
+				add_opinion_modifier = { target = ROOT modifier = placated_west }
 			}
 			FRA = {
-				add_opinion_modifier = { target = URG modifier = placated_west }
+				add_opinion_modifier = { target = ROOT modifier = placated_west }
 			}
 			ENG = {
-				add_opinion_modifier = { target = URG modifier = placated_west }
+				add_opinion_modifier = { target = ROOT modifier = placated_west }
 			}
 
 			custom_effect_tooltip = CHL_skip_one_line_tt
@@ -1227,8 +1227,185 @@ focus_tree = {
 				NIC_guardia_nacional_stability_factor_var = 0.02
 				tooltip = stability_factor_tt
 			}
+
+			custom_effect_tooltip = CHL_skip_one_line_tt
+
+			NIC_move_5_towards_autonomy = yes
 		}
 	}
+
+	## Improve Trade Relations with the United States ##
+	focus = {
+		id = NIC_improve_trade_with_the_usa
+		icon = GFX_goal_generic_positive_trade_relations
+		x = 0
+		y = 1
+		relative_position_id = NIC_sympathize_with_the_allies
+		prerequisite = {
+			focus = NIC_sympathize_with_the_allies
+		}
+
+		cost = 8
+
+		available = {
+			NOT = {
+				has_war_with = USA 
+			}
+			USA = { exists = yes }
+		}
+
+		search_filters = {
+			FOCUS_FILTER_INDUSTRY FOCUS_FILTER_POLITICAL
+		}
+
+		completion_reward = {
+			USA = {
+				add_opinion_modifier = {
+					target = ROOT
+					modifier = GER_trading_partners
+				}
+			}
+			add_opinion_modifier = {
+				target = USA
+				modifier = GER_trading_partners
+			}
+
+			custom_effect_tooltip = NIC_the_guardia_nacional_ns_intro
+			add_to_variable = {
+				NIC_guardia_nacional_industrial_capacity_factory_var = 0.02
+				tooltip = industrial_capacity_factory_tt
+			}
+		}
+	}
+
+	## Adapt a Wartime Economy ##
+	focus = {
+		id = NIC_adapt_a_wartime_econonmy
+		icon = GFX_goal_generic_construct_mil_factory
+		x = 1
+		y = 1
+		relative_position_id = NIC_improve_trade_with_the_usa
+		prerequisite = {
+			focus = NIC_improve_trade_with_the_usa
+		}
+
+		cost = 10
+
+		available = {
+			OR = {
+				has_war_support > 0.49 
+				has_war = yes 
+				any_allied_country = {
+					has_war = yes 
+				}
+			}
+		}
+
+		search_filters = {
+			FOCUS_FILTER_INDUSTRY FOCUS_FILTER_WAR_SUPPORT FOCUS_FILTER_MANPOWER
+		}
+
+		completion_reward = {
+			add_war_support = 0.05
+            if = {
+				limit = {
+					NOT = { has_idea = partial_economic_mobilisation }
+					NOT = { has_idea = war_economy }
+					NOT = { has_idea = tot_economic_mobilisation }
+				}
+				add_ideas = partial_economic_mobilisation        
+			}
+			else_if = {
+				limit = {
+					NOT = { has_idea = war_economy }
+					NOT = { has_idea = tot_economic_mobilisation }
+				}
+				add_ideas = war_economy        
+			}
+            else = {
+                add_political_power = 150
+            }
+
+			custom_effect_tooltip = CHL_skip_one_line_tt
+
+			EUYL_add_1_military = yes
+		}
+	}
+
+	## Secure our Coasts ##
+	focus = {
+		id = NIC_secure_our_coasts
+		icon = GFX_NIC_secure_coasts_icon
+		x = -1
+		y = 1
+		relative_position_id = NIC_improve_trade_with_the_usa
+		prerequisite = {
+			focus = NIC_improve_trade_with_the_usa
+		}
+
+		cost = 10
+
+		available = {
+			OR = {
+				is_in_faction_with = ENG 
+				ENG = {
+					has_opinion = {
+						target = ROOT 
+						value > 49
+					}
+				}
+			}
+			NOT = { has_war_with = ENG }
+			ENG = { exists = yes }
+		}
+
+		search_filters = {
+			FOCUS_FILTER_NAVY_XP FOCUS_FILTER_MANPOWER FOCUS_FILTER_INDUSTRY
+		}
+
+		completion_reward = {
+			custom_effect_tooltip = NIC_the_guardia_nacional_ns_intro
+			add_to_variable = {
+				NIC_guardia_nacional_conscription_var = 0.005
+				tooltip = conscription_tt
+			}
+
+			navy_experience = 25
+
+			custom_effect_tooltip = CHL_skip_one_line_tt
+
+			add_ideas = NIC_secure_our_coasts_idea
+			EUYL_add_1_dockyard = yes 
+
+			custom_effect_tooltip = NIC_if_completed_focus_training_from_the_marine_korp_gain_following_tt
+			effect_tooltip = {
+				random_owned_controlled_state = {
+					limit = { has_state_flag = NIC_starting_state_flag }
+					create_unit = { 
+						division = "name = \"Defensa Costal de Nicaragua\" division_template = \"Infantería de Marina\" start_experience_factor = 0.1" 
+						owner = NIC
+					}
+				}
+			}
+
+			hidden_effect = {
+				if = {
+					limit = {
+						has_completed_focus = NIC_training_from_the_marine_korp
+					}
+					random_owned_controlled_state = {
+						limit = { has_state_flag = NIC_starting_state_flag }
+						create_unit = { 
+							division = "name = \"Defensa Costal de Nicaragua\" division_template = \"Infantería de Marina\" start_experience_factor = 0.1" 
+							owner = NIC
+						}
+					}
+				}
+			}
+		}
+	}
+
+	## 
 
 	## Antagonize the Axis Powers ##
 	focus = {
@@ -1237,7 +1414,343 @@ focus_tree = {
 		x = -4
 		y = 2
 		relative_position_id = NIC_sympathize_with_the_allies
+		prerequisite = {
+			focus = NIC_protect_central_american_interests
+		}
 
+		cost = 5
+
+		available = {
+			NOT = {
+				OR = {
+					is_in_faction_with = GER 
+					is_in_faction_with = JAP 
+					is_in_faction_with = ITA
+				}
+			}
+		}
+
+		search_filters = {
+			FOCUS_FILTER_POLITICAL FOCUS_FILTER_HISTORICAL
+		}
+
+		completion_reward = {
+			add_political_power = 25
+
+			custom_effect_tooltip = CHL_skip_one_line_tt
+
+			ITA = {
+				add_opinion_modifier = { target = ROOT modifier = medium_decrease }
+			}
+			GER = {
+				add_opinion_modifier = { target = ROOT modifier = medium_decrease }
+			}
+			JAP = {
+				add_opinion_modifier = { target = ROOT modifier = medium_decrease }
+			}
+		}
+	}
+
+	## Declare War on the Axis powers ##
+	focus = {
+		id = NIC_declare_war_on_the_axis_powers
+		icon = GFX_EUYL_declare_war_axis_icon
+		x = 0
+		y = 1
+		relative_position_id = NIC_antagonize_the_axis_powers
+		prerequisite = {
+			focus = NIC_antagonize_the_axis_powers
+		}
+
+		cost = 7.2
+
+		available = {
+			any_other_country = {
+				is_major = yes 
+				has_government = democratic 
+				any_other_country = {
+					is_major = yes 
+					has_government = fascism 
+					has_war_with = PREV
+				}
+			}
+		}
+
+		search_filters = {
+			FOCUS_FILTER_ANNEXATION FOCUS_FILTER_WAR_SUPPORT FOCUS_FILTER_ARMY_XP FOCUS_FILTER_HISTORICAL
+		}
+
+		completion_reward = {
+			custom_effect_tooltip = URG_gain_wargoals_on_every_neighbor_tt
+			every_other_country = {
+				limit = {
+					is_major = yes 
+					has_government = fascism 
+				}
+				hidden_effect = {
+					ROOT = {
+						create_wargoal = {
+							target = PREV 
+							type = annex_everything
+						}
+					}
+				}
+			}
+
+			custom_effect_tooltip = CHL_skip_one_line_tt
+
+			add_war_support = 0.05
+			
+			custom_effect_tooltip = CHL_skip_one_line_tt
+
+			custom_effect_tooltip = NIC_the_guardia_nacional_ns_intro
+			add_to_variable = {
+				NIC_guardia_nacional_experience_gain_army_factor_var = 0.03
+				tooltip = experience_gain_army_factor_tt
+			}
+		}
+	}
+
+	## Internal Anit-German Measures ##
+	focus = {
+		id = NIC_internal_anti-german_measures
+		icon = GFX_NIC_anti_german_measures_icon
+		x = 2
+		y = 1
+		relative_position_id = NIC_declare_war_on_the_axis_powers
+		prerequisite = {
+			focus = NIC_declare_war_on_the_axis_powers
+		}
+
+		cost = 7.2
+
+		search_filters = {
+			FOCUS_FILTER_POLITICAL FOCUS_FILTER_BALANCE_OF_POWER FOCUS_FILTER_HISTORICAL
+		}
+
+		completion_reward = {
+			add_manpower = -750
+			add_political_power = 25
+			NIC_move_5_towards_control = yes
+
+			custom_effect_tooltip = CHL_skip_one_line_tt
+
+			unlock_decision_tooltip = {
+				decision = NIC_confiscate_german_immigrant_land_and_goods
+				show_effect_tooltip = yes
+			}
+		}
+	}
+
+	## Establish our Legacy for Life ## 
+	# This focus is a jab at the presidencies following Anastasio where if the leader did not follow his orders
+	# that leader would effectively get taken down from power
+	focus = {
+		id = NIC_establish_our_legacy_for_life
+		icon = GFX_NIC_by_our_own_hand_icon
+		x = 0
+		y = 1
+		relative_position_id = NIC_internal_anti-german_measures
+		prerequisite = {
+			focus = NIC_internal_anti-german_measures
+		}
+
+		cost = 10
+
+		available = {
+			power_balance_value = {
+				id = NIC_control_over_the_guardia_nacional_bop
+				value > 0.95
+			}
+			has_country_leader = {
+				character = NIC_anastasio_somoza_garcía
+				ruling_only = yes 
+			}
+		}
+
+		search_filters = {
+			FOCUS_FILTER_POLITICAL FOCUS_FILTER_HISTORICAL
+		}
+
+		completion_reward = {
+			custom_effect_tooltip = NIC_opposition_parties_will_be_effectively_terminated_tt
+
+			set_temp_variable = { NIC_comm = party_popularity@communism }
+			multiply_temp_variable = { NIC_comm = -1 }
+			set_temp_variable = { NIC_dem = party_popularity@democratic }
+			multiply_temp_variable = { NIC_dem = -1 }
+			set_temp_variable = { NIC_fas = party_popularity@fascism }
+			multiply_temp_variable = { NIC_fas = -1 }
+
+			add_popularity = { ideology = communism popularity = NIC_comm }
+			add_popularity = { ideology = communism popularity = NIC_dem }
+			add_popularity = { ideology = communism popularity = NIC_fas }
+
+			custom_effect_tooltip = CHL_skip_one_line_tt
+
+			add_political_power = 75
+			set_rule = {
+				can_declare_war_on_same_ideology = yes 
+				can_not_declare_war = no
+			}
+		}
+	}
+
+	## Officially Join the Allied Powers ##
+	focus = {
+		id = NIC_officially_join_the_allied_powers
+		icon = GFX_NIC_join_the_allies_icon
+		x = 0
+		y = 2
+		relative_position_id = NIC_declare_war_on_the_axis_powers
+		prerequisite = {
+			focus = NIC_declare_war_on_the_axis_powers
+		}
+
+		cost = 10
+
+		available = {
+			is_in_faction = no
+			is_subject = no
+			has_civil_war = no
+			OR = {
+				ENG = {
+					NOT = {
+						has_war_with = ROOT
+						has_government = communism
+					}
+					is_faction_leader = yes
+				}
+				FRA = {
+					NOT = {
+						has_war_with = ROOT
+					}
+					has_government = democratic
+					is_faction_leader = yes
+				}
+				USA = {
+					NOT = {
+						has_war_with = ROOT
+					}
+					has_government = democratic
+					is_faction_leader = yes
+				}
+			}
+		}
+		
+		cancel_if_invalid = yes
+		continue_if_invalid = no
+		available_if_capitulated = yes
+		
+		search_filters = { FOCUS_FILTER_POLITICAL FOCUS_FILTER_BALANCE_OF_POWER FOCUS_FILTER_HISTORICAL }
+		completion_reward = {	
+			if = {
+				limit = {
+					ENG = {
+						NOT = {
+							has_war_with = ROOT
+							has_government = communism
+						}
+						is_faction_leader = yes
+					}
+				}
+				ENG = {
+					country_event = generic.2
+				}
+			}
+			else_if = {
+				limit = {
+					FRA = {
+						NOT = {
+							has_war_with = ROOT
+							has_government = communism
+						}
+						is_faction_leader = yes
+					}
+				}
+				FRA = {
+					country_event = generic.2
+				}
+			}
+			else_if = {
+				limit = {
+					USA = {
+						NOT = {
+							has_war_with = ROOT
+							has_government = communism
+						}
+						is_faction_leader = yes
+					}
+				}
+				USA = {
+					country_event = generic.2
+				}
+			}
+
+			custom_effect_tooltip = CHL_skip_one_line_tt
+			effect_tooltip = {
+				remove_ideas = EUYL_latin_american_isolationism
+			}
+			set_country_flag = EUYL_opened_up_foreign_policy_flag
+
+			custom_effect_tooltip = CHL_skip_one_line_tt
+
+			NIC_move_5_towards_autonomy = yes
+		}
+	}
+
+	## An Allied Bastion for Central America ##
+	focus = {
+		id = NIC_an_allied_bastion_for_central_america
+		icon = GFX_NIC_allied_bastion_icon
+		x = 0
+		y = 1
+		relative_position_id = NIC_officially_join_the_allied_powers
+		prerequisite = {
+			focus = NIC_officially_join_the_allied_powers
+		}
+
+		cost = 10
+
+		available = {
+			any_other_country = {
+				is_major = yes 
+				has_government = democratic 
+				is_in_faction_with = ROOT
+			}
+			num_of_factories > 29
+			has_army_manpower = {
+				size > 79999
+			}
+			NOT = {
+				any_other_country = {
+					is_major = yes 
+					has_government = fascism 
+					has_war_with = ROOT
+				}
+			}
+		}
+
+		search_filters = {
+			FOCUS_FILTER_STABILITY
+		}
+
+		completion_reward = {
+			custom_effect_tooltip = NIC_the_guardia_nacional_ns_intro
+			add_to_variable = {
+				NIC_guardia_nacional_stability_factor_var = 0.15
+				tooltip = stability_factor_tt
+			}
+
+			custom_effect_tooltip = CHL_skip_one_line_tt
+
+			if = {
+				limit = {
+					NOT = { is_major = yes }
+				}
+				set_major = yes
+			}
+		}
 	}
 
 	## By our own Hand ##\
@@ -1264,11 +1777,16 @@ focus_tree = {
 		}
 
 		search_filters = {
-			FOCUS_FILTER_POLITICAL FOCUS_FILTER_WAR_SUPPORT
+			FOCUS_FILTER_WAR_SUPPORT
 		}
 
 		completion_reward = {
-			
+			add_command_power = 25
+			add_war_support = 0.03
+
+			custom_effect_tooltip = CHL_skip_one_line_tt
+
+			add_ideas = NIC_by_our_own_hand_idea
 		}
 	}
 
@@ -1336,6 +1854,328 @@ focus_tree = {
 		}
 	}
 
+	
+	## Above the League ##
+	focus = {
+		id = NIC_above_the_league
+		icon = GFX_NIC_above_the_league_icon
+		x = -5
+		y = 1
+		relative_position_id = NIC_by_our_own_hand
+		prerequisite = {
+			focus = NIC_by_our_own_hand
+			focus = NIC_benemerito_de_la_patria
+		}
+		mutually_exclusive = {
+			focus = NIC_protect_central_american_interests
+		}
+
+		cost = 6
+
+		available = {
+			has_army_manpower = {
+				size > 34999
+			}
+			num_divisions > 6
+		}
+
+
+		search_filters = {
+			FOCUS_FILTER_POLITICAL FOCUS_FILTER_ARMY_XP
+		}
+
+		completion_reward = {
+			add_command_power = 10
+			army_experience = 10
+
+			custom_effect_tooltip = CHL_skip_one_line_tt
+
+			add_ideas = ARG_expansionist_policy
+
+			custom_effect_tooltip = CHL_skip_one_line_tt
+
+			custom_effect_tooltip = NIC_the_guardia_nacional_ns_intro
+			add_to_variable = {
+				NIC_guardia_nacional_army_attack_factor_var = 0.02
+				tooltip = army_attack_factor_tt
+			}
+			add_to_variable = {
+				NIC_guardia_nacional_army_defence_factor_var = 0.02
+				tooltip = army_defence_factor_tt
+			}
+		}
+	}
+
+	## March North ##
+	focus = {
+		id = NIC_march_north
+		icon = GFX_NIC_march_north_icon
+		x = -2
+		y = 1
+		relative_position_id = NIC_above_the_league
+		prerequisite = {
+			focus = NIC_above_the_league
+		}
+
+		cost = 7.2
+
+		search_filters = {
+			FOCUS_FILTER_ANNEXATION
+		}
+
+		completion_reward = {
+			
+		}
+	}
+
+	## Protect Central American Interests ##
+	focus = {
+		id = NIC_protect_central_american_interests
+		icon = GFX_CEA_the_defense_pact_icon
+		x = 5
+		y = 1
+		relative_position_id = NIC_by_our_own_hand
+		prerequisite = {
+			focus = NIC_by_our_own_hand
+			focus = NIC_sympathize_with_the_allies
+		}
+		mutually_exclusive = {
+			focus = NIC_above_the_league
+		}
+
+		cost = 6.4
+
+		available = {
+			NOT = {
+				any_other_country = {
+					CEA_is_central_american = yes 
+					has_war_with = ROOT
+				}
+			}
+		}
+
+		search_filters = {
+			FOCUS_FILTER_POLITICAL FOCUS_FILTER_HISTORICAL
+		}
+
+		completion_reward = {
+			add_ideas = NIC_protector_of_central_american_interests
+		}
+	}
+
+	## Foreign Assimilation ##
+	focus = {
+		id = NIC_foreign_assimilation
+		icon = GFX_focus_generic_annex_country_2
+		x = 0
+		y = 2
+		relative_position_id = NIC_by_our_own_hand
+		prerequisite = {
+			focus = NIC_protect_central_american_interests
+			focus = NIC_above_the_league
+		}
+
+		cost = 10
+
+		available = {
+			any_controlled_state = {
+				NOT = {
+					is_core_of = ROOT
+				}
+			}
+		}
+
+		search_filters = {
+			FOCUS_FILTER_ANNEXATION
+		}
+
+		completion_reward = {
+			custom_effect_tooltip = NIC_unlocks_assimilation_decisions_tt
+		}
+	}
+
+	## Topple over the League of Dictators ## || gain wargoals
+	focus = {
+		id = NIC_topple_over_the_league_of_dictators
+		icon = GFX_focus_RAJ_a_private_military
+		x = -3
+		y = 1
+		relative_position_id = NIC_protect_central_american_interests
+		prerequisite = {
+			focus = NIC_protect_central_american_interests
+		}
+		mutually_exclusive = {
+			focus = NIC_work_out_an_agreement_with_the_league
+		}
+
+		cost = 10
+
+		available = {
+			OR = {
+				has_war_support > 0.5
+				threat > 0.2
+				has_army_manpower = {
+					size > 34999
+				}
+			}
+		}
+
+		search_filters = {
+			FOCUS_FILTER_ANNEXATION
+		}
+
+		completion_reward = {
+			custom_effect_tooltip = URG_gain_wargoals_on_every_neighbor_tt
+			every_other_country = {
+				limit = {
+					has_idea = CEA_league_of_central_american_dictators
+					NOT = {
+						OR = {
+							has_war_with = ROOT 
+							is_in_faction_with = ROOT
+						}
+					}
+				}
+				hidden_effect = {
+					ROOT = {
+						create_wargoal = {
+							target = PREV 
+							type = annex_everything
+						}
+					}
+				}
+			}
+		}
+	}
+
+	## Bring the Others into our Sphere ##
+	focus = {
+		id = NIC_bring_the_others_into_our_sphere
+		icon = GFX_ARG_conquer_america_central
+		x = 0
+		y = 1
+		relative_position_id = NIC_topple_over_the_league_of_dictators
+		prerequisite = {
+			focus = NIC_topple_over_the_league_of_dictators
+		}
+
+		cost = 8
+
+		available = {
+			any_controlled_state = {
+				NOT = {
+					is_core_of = ROOT
+				}
+			}
+		}
+
+		search_filters = {
+			FOCUS_FILTER_ANNEXATION
+		}
+
+		completion_reward = {
+			custom_effect_tooltip = NIC_unlock_subjegation_decisions_tt
+			custom_effect_tooltip = EUYL_decisions_will_be_available_under_formable_nation_category_tt
+		}
+	}
+
+	## Work out an Agreement with the League ##
+	focus = {
+		id = NIC_work_out_an_agreement_with_the_league
+		icon = GFX_focus_generic_sympathetic_judges
+		x = -1
+		y = 1
+		relative_position_id = NIC_protect_central_american_interests
+		prerequisite = {
+			focus = NIC_protect_central_american_interests
+		}
+
+		mutually_exclusive = {
+			focus = NIC_topple_over_the_league_of_dictators
+		}
+
+		cost = 8
+
+		available = {
+			any_other_country = {
+				CEA_is_central_american = yes 
+				NOT = { has_war_with = ROOT }
+			}
+		}
+
+		search_filters = {
+			FOCUS_FILTER_POLITICAL
+		}
+
+		completion_reward = {
+			custom_effect_tooltip = NIC_unlock_closer_cooperation_decisions_tt
+			custom_effect_tooltip = EUYL_decisions_will_be_available_under_formable_nation_category_tt
+		}
+	}
+
+	## Propose Unification to our brothers 
+	focus = {
+		id = NIC_propose_unification_to_our_brothers
+		icon = GFX_CEA_political_reforms_icon
+		x = 0
+		y = 1
+		relative_position_id = NIC_work_out_an_agreement_with_the_league
+		prerequisite = {
+			focus = NIC_work_out_an_agreement_with_the_league
+		}
+
+		cost = 10
+
+		available = {
+			num_of_factories > 9
+			any_other_country = {
+				CEA_is_central_american = yes 
+				has_opinion = {
+					target = ROOT
+					value > 49
+				}
+			}
+		}
+
+		search_filters = {
+			FOCUS_FILTER_ANNEXATION
+		}
+
+		completion_reward = {
+			custom_effect_tooltip = NIC_unlock_unification_decisions_tt
+			custom_effect_tooltip = EUYL_decisions_will_be_available_under_formable_nation_category_tt
+		}
+	}
+
+	## A Unified Central America Prevails ##
+	focus = {
+		id = NIC_a_unified_central_america_prevails
+		icon = GFX_HON_federal_republic_central_america_icon
+		x = -3
+		y = 1
+		relative_position_id = NIC_propose_unification_to_our_brothers
+		prerequisite = {
+			focus = NIC_propose_unification_to_our_brothers
+			focus = NIC_bring_the_others_into_our_sphere
+		}
+
+		cost = 6.4
+
+		available = {
+			num_of_controlled_states > 6
+		}
+
+		search_filters = {
+			FOCUS_FILTER_ANNEXATION FOCUS_FILTER_POLITICAL
+		}
+
+		completion_reward = {
+			unlock_decision_tooltip = EUYL_form_united_central_america
+		}
+	}
+
+	## Internal Development
+
 	## By Any Means Necessary ##
 	focus = {
 		id = NIC_by_any_means_necessary 
@@ -1362,7 +2202,7 @@ focus_tree = {
 		}
 	}
 
-	## Abandon the Guardia Nacional ##
+	## Abandon the Guardia Nacional ## || LEADS TO CIVIL WAR
 	focus = {
 		id = NIC_abandon_the_guardia_nacional
 		icon = GFX_NIC_abandon_the_guardia_nacional_icon
