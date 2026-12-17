@@ -5475,6 +5475,7 @@ COS_crackdown_on_fascism = {
 					modifier = BRA_protests
 				}
 			}
+			NOT = { has_country_flag = COS_1948_revolution_flag }
 		}
 
 		days_remove = 40
@@ -6027,6 +6028,10 @@ COS_max_effinger_administration = {
 		ai_will_do = {
 			base = 5
 			modifier = {
+				factor = 10
+				has_completed_focus = COS_stir_up_nazi_sympathies
+			}
+			modifier = {
 				add = 200
 				has_completed_focus = COS_stir_up_nazi_sympathies
 			}
@@ -6262,7 +6267,7 @@ COS_the_leap_forward = {
 			base = 250
 		}
 
-		cost = 25
+		cost = 20
 
 		days_remove = 70
 
@@ -6279,7 +6284,7 @@ COS_the_leap_forward = {
 
 		remove_effect = {
 			random_list = {
-				70 = {
+				55 = {
 					custom_effect_tooltip = COS_add_5_revolution_support_tt
 					add_to_variable = {
 						COS_support_for_the_revolution_var = 5
@@ -6290,7 +6295,7 @@ COS_the_leap_forward = {
 						max = 100
 					}
 				}
-				30 = {
+				45 = {
 					custom_effect_tooltip = COS_add_10_revolution_support_tt
 					add_to_variable = {
 						COS_support_for_the_revolution_var = 10
@@ -6460,7 +6465,7 @@ COS_the_leap_forward = {
 			has_completed_focus = COS_change_in_a_different_way ## Mora path
 		}
 
-		cost = 35
+		cost = 30
 
 		days_remove = 50
 
@@ -6481,7 +6486,7 @@ COS_the_leap_forward = {
 
 		remove_effect = {
 			random_list = {
-				70 = {
+				50 = {
 					custom_effect_tooltip = COS_subtract_3_revolution_support_tt
 					subtract_from_variable = {
 						COS_support_for_the_revolution_var = 3
@@ -6492,7 +6497,7 @@ COS_the_leap_forward = {
 						max = 100
 					}
 				}
-				25 = {
+				40 = {
 					custom_effect_tooltip = COS_subtract_5_revolution_support_tt
 					subtract_from_variable = {
 						COS_support_for_the_revolution_var = 5
@@ -6503,7 +6508,7 @@ COS_the_leap_forward = {
 						max = 100
 					}
 				}
-				5 = {
+				10 = {
 					custom_effect_tooltip = COS_subtract_10_revolution_support_tt
 					subtract_from_variable = {
 						COS_support_for_the_revolution_var = 10
@@ -6529,7 +6534,7 @@ COS_the_leap_forward = {
 		priority = 55
 		icon = eng_trade_unions_support
 
-		cost = 50
+		cost = 10
 
 		fire_only_once = yes 
 
@@ -6613,7 +6618,7 @@ COS_the_leap_forward = {
 						max = 100
 					}
 				}
-				15 = {
+				75 = {
 					custom_effect_tooltip = COS_subtract_10_revolution_support_tt
 					subtract_from_variable = {
 						COS_support_for_the_revolution_var = 10
@@ -6905,6 +6910,10 @@ COS_the_reichskommissariat_dec_cat = {
 			add_autonomy_score = {
 				value = -20
 				localization = COS_german_acquisition_of_products
+			}
+
+			hidden_effect = {
+				activate_mission = COS_german_acquisition_of_our_domestic_production_mis
 			}
 		}
 	}
@@ -7845,6 +7854,36 @@ NIC_BoP_guardia_nacional = {
 			NIC_move_5_towards_control = yes
 		}
 	}
+
+	NIC_confiscate_german_immigrant_land_and_goods = {
+		icon = generic_confiscation
+
+		fire_only_once = yes 
+
+		visible = {
+			has_completed_focus = NIC_internal_anti-german_measures
+		}
+
+		cost = 50
+
+		complete_effect = {
+			random_owned_controlled_state = {
+				limit = {
+					has_state_flag = NIC_starting_state_flag
+				}
+				add_manpower = -5000
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = {
+					type = industrial_complex
+					level = 1
+				}
+			}
+
+			custom_effect_tooltip = CHL_skip_one_line_tt
+
+			NIC_move_5_towards_control = yes
+		}
+	}
 }
 
 NIC_what_sandino_left_behind = {
@@ -8001,6 +8040,97 @@ NIC_loyalty_of_the_guardia_nacional = {
 
 		timeout_effect = {
 			country_event = nic.11 ## Civil war
+		}
+	}
+
+	NIC_supress_the_protest_in_FROM = {
+		icon = oppression
+
+		state_target = yes 
+
+		target_array = controlled_states 
+
+		target_trigger = {
+			FROM = {
+				has_dynamic_modifier = {
+					modifier = BRA_protests
+				}
+			}
+		}
+
+		custom_cost_text = decision_cost_MP_300_PP_15
+
+		custom_cost_trigger = {
+			has_army_manpower = {
+				size > 299
+			}
+			has_political_power > 14
+		}
+
+		complete_effect = {
+			hidden_effect = {
+				add_manpower = -300
+				add_political_power = -15
+			}
+			FROM = {
+				remove_dynamic_modifier = {
+					modifier = BRA_protests
+				}
+			}
+
+			custom_effect_tooltip = CHL_skip_one_line_tt
+
+			NIC_move_3_towards_control = yes 
+
+			if = {
+				limit = {
+					OR = {
+						has_government = democratic 
+						has_government = communism 
+					}
+				}
+				random_list = {
+					25 = { add_stability = -0.01 }
+					75 = { add_political_power = 5 }
+				}
+			}
+		}
+	}
+
+	NIC_assimilate_the_people_of_FROM = {
+		icon = generic_confiscation
+
+		state_target = yes 
+
+		target_array = controlled_states 
+
+		on_map_mode = map_and_decisions_view
+
+		target_trigger = {
+			FROM = {
+				NOT = { is_core_of = ROOT }
+			}
+		}
+
+		visible = {
+			has_completed_focus = NIC_foreign_assimilation
+		}
+
+		cost = 20
+
+		fire_only_once = yes 
+
+		days_remove = 60
+
+		modifier = {
+			political_power_factor = -0.15
+		}
+
+		remove_effect = {
+			FROM = {
+				add_compliance = 20
+			}
+			NIC_move_3_towards_autonomy = yes
 		}
 	}
 }
